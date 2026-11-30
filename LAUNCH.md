@@ -127,6 +127,57 @@ Feedback welcome, especially where a licence comparison is wrong.
 
 ---
 
+## Show HN
+
+Post a day or two after r/MachineLearning, once any install or rate-limit problems from that thread are fixed. Pick a weekday morning, US Eastern time. Post the first comment straight away, then stay for 2–3 hours to answer. Never ask anyone to upvote.
+
+**Title** (HN allows 80 characters; this one is 73):
+
+> Show HN: datasetvet – check a Hugging Face dataset before you train on it
+
+**URL:** https://github.com/moelsaka01/datasetvet (leave the text box empty and put the text in the first comment)
+
+**First comment** (plain text: HN has no bold, lists or links in markdown; lines indented by two spaces show as code):
+
+> Hi HN. datasetvet is a command-line tool that checks a Hugging Face dataset before you train on it. It reads the card, the repo's licence files and the sources the card links to, then streams the rows. It writes a report of facts, each with an evidence link pinned to a commit:
+> - whether those places agree on the licence;
+> - dead links, and data_files paths that match no file;
+> - exact duplicate rows within a split;
+> - the same input in two splits (train/test leakage);
+> - empty rows and PII-pattern matches.
+>
+> It is deterministic (no AI in any decision), it uses free endpoints only, and it is not legal advice.
+>
+>   pip install datasetvet
+>   datasetvet check hf:stanfordnlp/imdb
+>
+> I ran it on the 500 most-downloaded datasets on the Hub (list frozen 2026-11-19, each read at a pinned commit):
+>
+> - 182 of 497 (36.6%) state no licence in the card.
+> - Of the 315 that state one, 132 have it confirmed somewhere else. 20 (6.3%) have a README, licence file or source that names a different licence. Often that is a source repo's code licence, and the report says so rather than calling it a contradiction.
+> - Of the 356 datasets whose rows I could read, 73 (20.5%) have exact duplicate rows inside a split, and 24 (6.7%) share inputs between splits. These are lower bounds: it was a laptop-sized scan, with a 10,000-row sample above 100 MB. Some duplicates are legitimate (short texts repeat); the report shows the count and examples so you can judge.
+> - 18 of the 172 with links have a dead one.
+>
+> The part that didn't work: I pre-registered a goal that its licence status would beat simply reading the HF license tag, and it didn't.
+> - On a held-out set of 64 datasets, the tag agreed with the labels on 58 rows and datasetvet on 52 (p = 0.11).
+> - Against the Data Provenance Initiative's human audit they are level: 177 and 179 of 245.
+> - It did beat ScanCode alone, 52 rows against 23.
+> - It finds few contradictions: 2 of the 6 in the held-out set.
+>
+> The held-out labels are mine: AI-assisted, every row reviewed and corrected by me against the pinned cards, so they are not an independent audit. So the value is in what the tag can't show, not in a better yes/no. The misses, the deviations from the pre-registration and the per-dataset CSV are in RESULTS.md: https://github.com/moelsaka01/datasetvet/blob/main/RESULTS.md
+>
+> I'd like to hear where a licence comparison is wrong, and which other checks would help before training.
+
+**Replies to have ready** (answer briefly, link rather than argue):
+
+- *"Why not just read the tag?"* For a yes/no on the licence, you can: that is what my own evaluation found. The tag can't tell you whether the README, the licence files or the source say the same thing. It says nothing about dead links, duplicates or leakage either.
+- *"Is this legal advice?"* No. It shows where sources agree or differ, with links. It never says a use is allowed.
+- *"Did you build it with AI?"* Yes, with Claude Code. The build log, with every model and decision, is in BUILD_LOG.md. The tool itself uses no AI: licence detection is a deterministic matcher against SPDX licence fingerprints.
+- *"You labelled the held-out set yourself."* Yes, and RESULTS.md says so under Limits. The DPI audit is the independent key. A fresh held-out set labelled by someone else is on the v0.2 list.
+- *"It failed with a rate-limit error."* Anonymous Hub requests have low limits. `hf auth login` raises them; the token is sent only to Hugging Face hosts.
+
+---
+
 ## Before posting
 
 - The two Phase 4 disagreement samples (RESULTS.md section 5) are still unlabelled. They concern the superseded v1 rules, so they are not needed for these posts.
